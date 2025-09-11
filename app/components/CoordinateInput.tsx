@@ -25,54 +25,74 @@ export function CoordinateInput({ coordinates, onChange }: CoordinateInputProps)
         坐标范围
       </h3>
       
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-6">
         {/* 左上角坐标 */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
             左上角坐标
           </label>
-          <div className="space-y-2">
-            <input
-              type="number"
-              step="any"
-              placeholder="纬度 (Latitude)"
-              value={coordinates.leftTop.lat}
-              onChange={(e) => handleChange("leftTop", "lat", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
-            <input
-              type="number"
-              step="any"
-              placeholder="经度 (Longitude)"
-              value={coordinates.leftTop.lng}
-              onChange={(e) => handleChange("leftTop", "lng", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                📍 纬度 (Latitude)
+              </label>
+              <input
+                type="number"
+                step="any"
+                placeholder="22.548"
+                value={coordinates.leftTop.lat}
+                onChange={(e) => handleChange("leftTop", "lat", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                🌐 经度 (Longitude)
+              </label>
+              <input
+                type="number"
+                step="any"
+                placeholder="114.058"
+                value={coordinates.leftTop.lng}
+                onChange={(e) => handleChange("leftTop", "lng", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+            </div>
           </div>
         </div>
         
         {/* 右下角坐标 */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
             右下角坐标
           </label>
-          <div className="space-y-2">
-            <input
-              type="number"
-              step="any"
-              placeholder="纬度 (Latitude)"
-              value={coordinates.rightBottom.lat}
-              onChange={(e) => handleChange("rightBottom", "lat", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
-            <input
-              type="number"
-              step="any"
-              placeholder="经度 (Longitude)"
-              value={coordinates.rightBottom.lng}
-              onChange={(e) => handleChange("rightBottom", "lng", e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                📍 纬度 (Latitude)
+              </label>
+              <input
+                type="number"
+                step="any"
+                placeholder="22.528"
+                value={coordinates.rightBottom.lat}
+                onChange={(e) => handleChange("rightBottom", "lat", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                🌐 经度 (Longitude)
+              </label>
+              <input
+                type="number"
+                step="any"
+                placeholder="114.098"
+                value={coordinates.rightBottom.lng}
+                onChange={(e) => handleChange("rightBottom", "lng", e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              />
+            </div>
           </div>
         </div>
       </div>

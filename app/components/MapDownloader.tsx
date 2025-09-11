@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { CoordinateInput } from "./CoordinateInput";
 import { DownloadOptions } from "./DownloadOptions";
 import { ProgressBar } from "./ProgressBar";
 import { ImagePreview } from "./ImagePreview";
-import { downloadMapTiles } from "../utils/mapDownloader";
+import { downloadMapTiles, generateTileUrls } from "../utils/mapDownloader";
 
 // File System Access API 类型定义
 interface FilePickerAcceptType {
@@ -62,6 +62,66 @@ export function MapDownloader() {
   const [filename, setFilename] = useState<string>("");
   const [actualFormat, setActualFormat] = useState<string>("tif");
   const [error, setError] = useState<string | null>(null);
+
+  // 计算瓦片信息和内存预估
+  const tileInfo = useMemo(() => {
+    try {
+      const { urls, tilesInfo } = generateTileUrls(
+        coordinates.leftTop.lng,
+        coordinates.leftTop.lat,
+        coordinates.rightBottom.lng,
+        coordinates.rightBottom.lat,
+        zoom,
+        style,
+        source
+      );
+      
+      const tileCount = urls.length;
+      
+      // 内存预估（浏览器中的RGB数据）
+      const BYTES_PER_TILE_MEMORY = 256 * 256 * 3; // RGB格式
+      const estimatedBytes = tileCount * BYTES_PER_TILE_MEMORY;
+      const estimatedMB = Math.round(estimatedBytes / 1024 / 1024);
+      const MAX_MEMORY_BYTES = 1.8 * 1024 * 1024 * 1024; // 1.8GB限制
+      const isMemorySafe = estimatedBytes <= MAX_MEMORY_BYTES;
+      
+      // 文件大小预估（基于实际测试：140瓦片=78MB）
+      const imageWidth = tilesInfo.lenX * 256;
+      const imageHeight = tilesInfo.lenY * 256;
+      const totalPixels = imageWidth * imageHeight;
+      
+      // 基于实测数据校准：140瓦片(9,175,040像素)=78MB
+      const BYTES_PER_PIXEL_ACTUAL = 9; // 实测约9字节/像素
+      const GEOTIFF_OVERHEAD = 10 * 1024; // 10KB开销
+      
+      const estimatedFileBytes = totalPixels * BYTES_PER_PIXEL_ACTUAL + GEOTIFF_OVERHEAD;
+      const estimatedFileMB = Math.round(estimatedFileBytes / 1024 / 1024);
+      
+      // 格式化文件大小显示
+      let fileSizeDisplay: string;
+      if (estimatedFileMB >= 1024) {
+        fileSizeDisplay = `${(estimatedFileMB / 1024).toFixed(1)}GB`;
+      } else {
+        fileSizeDisplay = `${estimatedFileMB}MB`;
+      }
+      
+      return {
+        tileCount,
+        estimatedMB,
+        estimatedFileMB,
+        fileSizeDisplay,
+        isMemorySafe
+      };
+    } catch {
+      return {
+        tileCount: 0,
+        estimatedMB: 0,
+        estimatedFileMB: 0,
+        fileSizeDisplay: "0MB",
+        isMemorySafe: true
+      };
+    }
+  }, [coordinates, zoom, style, source]);
 
   const handleDownload = useCallback(async () => {
     if (isDownloading) return;
@@ -174,7 +234,35 @@ export function MapDownloader() {
             onSourceChange={() => {}} // disabled
           />
           
-          
+          {/* 瓦片信息和内存预估 */}
+          <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border">
+            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              下载预估
+            </h3>
+            <div className="grid grid-cols-3 gap-4 text-sm">
+              <div>
+                <span className="text-gray-600 dark:text-gray-400">瓦片数量:</span>
+                <div className="font-medium">{tileInfo.tileCount.toLocaleString()}</div>
+              </div>
+              <div>
+                <span className="text-gray-600 dark:text-gray-400">预估内存:</span>
+                <div className={`font-medium ${tileInfo.isMemorySafe ? 'text-green-600' : 'text-red-600'}`}>
+                  {tileInfo.estimatedMB}MB
+                </div>
+              </div>
+              <div>
+                <span className="text-gray-600 dark:text-gray-400">文件大小:</span>
+                <div className="font-medium text-blue-600">
+                  {tileInfo.fileSizeDisplay}
+                </div>
+              </div>
+            </div>
+            {!tileInfo.isMemorySafe && (
+              <div className="mt-2 p-2 bg-red-100 border border-red-300 text-red-700 text-xs rounded">
+                ⚠️ 内存使用过高，可能导致下载失败。建议缩小区域或降低缩放级别。
+              </div>
+            )}
+          </div>
           
           <button
             onClick={handleDownload}

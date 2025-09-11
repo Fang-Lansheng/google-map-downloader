@@ -143,14 +143,29 @@ async function downloadTile(x: number, y: number, z: number, style: string, sour
   throw new Error(`Failed to download tile (${x},${y},${z}) from all available servers`);
 }
 
-// 根据瓦片数量动态调整并发数
+// 内存安全检查 - 设置接近浏览器极限的阈值
+function checkMemorySafety(tileCount: number): { safe: boolean, estimatedMB: number, maxTiles: number } {
+  const BYTES_PER_TILE = 256 * 256 * 3; // RGB格式每个瓦片的字节数
+  const MAX_MEMORY_BYTES = 1.8 * 1024 * 1024 * 1024; // 1.8GB限制
+  const MAX_TILES = Math.floor(MAX_MEMORY_BYTES / BYTES_PER_TILE); // 约9216个瓦片
+  
+  const estimatedBytes = tileCount * BYTES_PER_TILE;
+  const estimatedMB = Math.round(estimatedBytes / 1024 / 1024);
+  
+  return {
+    safe: estimatedBytes <= MAX_MEMORY_BYTES,
+    estimatedMB,
+    maxTiles: MAX_TILES
+  };
+}
+
+// 适度提升并发数以获得更快下载速度
 function getOptimalConcurrency(tileCount: number): number {
-  if (tileCount <= 50) return 6;
-  if (tileCount <= 200) return 10;
-  if (tileCount <= 500) return 15;
-  if (tileCount <= 1000) return 20;
-  if (tileCount <= 2000) return 25;
-  return 30; // 最大30个并发连接
+  if (tileCount <= 100) return 15;
+  if (tileCount <= 500) return 35;
+  if (tileCount <= 1000) return 50;
+  if (tileCount <= 3000) return 75;
+  return 100; // 最大100个并发连接
 }
 
 // 批量下载瓦片
@@ -388,9 +403,13 @@ export async function downloadMapTiles(
     source
   );
   
-  // 移除瓦片数量限制，但给出警告
-  if (urls.length > 2000) {
-    console.warn(`Large number of tiles (${urls.length}). This may take a while to download.`);
+  // 内存安全检查 - 防止浏览器内存溢出
+  const memoryCheck = checkMemorySafety(urls.length);
+  console.log(`Memory check: ${urls.length} tiles, estimated ${memoryCheck.estimatedMB}MB`);
+  
+  if (!memoryCheck.safe) {
+    const errorMessage = `图像太大，预估需要 ${memoryCheck.estimatedMB}MB 内存，超出浏览器 1.8GB 限制。\n\n建议方案：\n• 缩小区域范围\n• 降低缩放级别\n• 当前瓦片数：${urls.length}，最大支持：${memoryCheck.maxTiles}`;
+    throw new Error(errorMessage);
   }
   
   // 下载瓦片
