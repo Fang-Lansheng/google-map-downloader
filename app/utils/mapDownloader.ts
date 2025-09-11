@@ -1,5 +1,5 @@
 import { DownloadConfig } from "../components/MapDownloader";
-import UTIF from "utif2";
+import { writeArrayBuffer } from "geotiff";
 
 // 坐标转换相关函数
 export function wgsToTile(lng: number, lat: number, z: number): [number, number] {
@@ -310,32 +310,52 @@ async function mergeTiles(
   };
 }
 
-// 创建TIFF文件（简化版本）
-function createTiff(
+// 使用 geotiff.js 创建标准 GeoTIFF 文件
+async function createGeoTiff(
   imageData: ImageData, 
   width: number, 
   height: number,
-  _geoExtent: { west: number, north: number, east: number, south: number }
-): Uint8Array {
-  console.log("Creating TIFF with dimensions:", width, "x", height);
+  geoExtent: { west: number, north: number, east: number, south: number }
+): Promise<Uint8Array> {
+  console.log("Creating GeoTIFF with dimensions:", width, "x", height);
+  console.log("Geographic extent:", geoExtent);
   
-  // 准备图像数据 (RGBA -> RGB)
-  const rgbData = new Uint8Array(width * height * 3);
-  for (let i = 0, j = 0; i < imageData.data.length; i += 4, j += 3) {
-    rgbData[j] = imageData.data[i];     // R
-    rgbData[j + 1] = imageData.data[i + 1]; // G
-    rgbData[j + 2] = imageData.data[i + 2]; // B
+  // 计算像素大小（仿射变换参数）
+  const pixelSizeX = (geoExtent.east - geoExtent.west) / width;
+  const pixelSizeY = (geoExtent.north - geoExtent.south) / height;
+  
+  console.log("Pixel size:", { x: pixelSizeX, y: pixelSizeY });
+  
+  // 创建扁平的 RGB 数组（按文档要求：扁平数组而不是分离波段）
+  const rgbValues = new Uint8Array(width * height * 3);
+  
+  for (let i = 0; i < width * height; i++) {
+    const pixelIndex = i * 4; // RGBA格式
+    const rgbIndex = i * 3;   // RGB格式
+    rgbValues[rgbIndex] = imageData.data[pixelIndex];     // R
+    rgbValues[rgbIndex + 1] = imageData.data[pixelIndex + 1]; // G
+    rgbValues[rgbIndex + 2] = imageData.data[pixelIndex + 2]; // B
   }
   
   try {
-    // 使用UTIF2的最简单方法
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const tiffBuffer = (UTIF as any).encodeImage(rgbData, width, height, 3);
-    console.log("TIFF created successfully, size:", tiffBuffer.byteLength, "bytes");
-    return new Uint8Array(tiffBuffer);
+    // 严格按照文档示例：必须包含 width 和 height
+    const metadata = {
+      width: width,
+      height: height,
+      
+      // GeoTIFF 元数据
+      GeographicTypeGeoKey: 4326,
+      ModelPixelScale: [pixelSizeX, pixelSizeY, 0],
+      ModelTiepoint: [0, 0, 0, geoExtent.west, geoExtent.north, 0]
+    };
+    
+    // 使用扁平数组调用 writeArrayBuffer
+    const arrayBuffer = await writeArrayBuffer(rgbValues, metadata);
+    console.log("GeoTIFF created successfully, size:", arrayBuffer.byteLength, "bytes");
+    return new Uint8Array(arrayBuffer);
   } catch (error) {
-    console.error("TIFF creation failed:", error);
-    throw new Error("无法创建TIFF文件: " + (error instanceof Error ? error.message : "未知错误"));
+    console.error("GeoTIFF creation failed:", error);
+    throw new Error("无法创建GeoTIFF文件: " + (error instanceof Error ? error.message : "未知错误"));
   }
 }
 
@@ -390,9 +410,9 @@ export async function downloadMapTiles(
   // 创建预览用的PNG数据URL（直接使用合并后的canvas）
   const previewUrl = mergedData.canvas.toDataURL("image/png");
   
-  // 创建TIFF文件
-  console.log("Creating TIFF file...");
-  const tiffData = createTiff(mergedData.imageData, mergedData.width, mergedData.height, geoExtent);
+  // 创建GeoTIFF文件
+  console.log("Creating GeoTIFF file...");
+  const tiffData = await createGeoTiff(mergedData.imageData, mergedData.width, mergedData.height, geoExtent);
   const actualFormat = "tif";
   
   // 生成文件名

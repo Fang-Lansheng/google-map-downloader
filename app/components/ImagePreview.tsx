@@ -66,15 +66,6 @@ export function ImagePreview({ imageUrl, onSave, isLoading, filename, fileFormat
           <p className="text-sm text-blue-800 dark:text-blue-200">
             <strong>文件名：</strong> {filename}
           </p>
-          <p className="text-sm text-blue-800 dark:text-blue-200 mt-1">
-            <strong>格式：</strong> {fileFormat || "TIF"} (地理标记图像文件)
-          </p>
-          <p className="text-sm text-blue-800 dark:text-blue-200 mt-1">
-            <strong>特性：</strong> 标准TIFF格式，附带世界文件(.tfw)提供地理坐标信息
-          </p>
-          <p className="text-sm text-blue-800 dark:text-blue-200 mt-1">
-            <strong>兼容性：</strong> 可在ArcGIS、QGIS、GlobalMapper等GIS软件中直接使用
-          </p>
         </div>
       )}
       
