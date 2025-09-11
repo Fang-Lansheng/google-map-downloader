@@ -3,9 +3,9 @@
 import { useState, useCallback, useMemo } from "react";
 import { CoordinateInput } from "./CoordinateInput";
 import { DownloadOptions } from "./DownloadOptions";
-import { ProgressBar } from "./ProgressBar";
 import { ImagePreview } from "./ImagePreview";
 import { downloadMapTiles, generateTileUrls } from "../utils/mapDownloader";
+import { Button } from "@/components/ui/button";
 
 // File System Access API 类型定义
 interface FilePickerAcceptType {
@@ -52,7 +52,7 @@ export function MapDownloader() {
     rightBottom: { lat: 38.839, lng: 100.386 }
   });
   
-  const [zoom, setZoom] = useState(13);
+  const [zoom, setZoom] = useState(16);
   const [style] = useState("s"); // satellite - fixed
   const [source] = useState("Google"); // fixed to Google
   const [isDownloading, setIsDownloading] = useState(false);
@@ -216,86 +216,48 @@ export function MapDownloader() {
   }, [tiffData, filename]);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* 左侧：输入控件 */}
-        <div className="space-y-6">
-          <CoordinateInput 
-            coordinates={coordinates}
-            onChange={setCoordinates}
-          />
-          
-          <DownloadOptions
-            zoom={zoom}
-            style={style}
-            source={source}
-            onZoomChange={setZoom}
-            onStyleChange={() => {}} // disabled
-            onSourceChange={() => {}} // disabled
-          />
-          
-          {/* 瓦片信息和内存预估 */}
-          <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border">
-            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              下载预估
-            </h3>
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
-                <span className="text-gray-600 dark:text-gray-400">瓦片数量:</span>
-                <div className="font-medium">{tileInfo.tileCount.toLocaleString()}</div>
-              </div>
-              <div>
-                <span className="text-gray-600 dark:text-gray-400">预估内存:</span>
-                <div className={`font-medium ${tileInfo.isMemorySafe ? 'text-green-600' : 'text-red-600'}`}>
-                  {tileInfo.estimatedMB}MB
-                </div>
-              </div>
-              <div>
-                <span className="text-gray-600 dark:text-gray-400">文件大小:</span>
-                <div className="font-medium text-blue-600">
-                  {tileInfo.fileSizeDisplay}
-                </div>
-              </div>
-            </div>
-            {!tileInfo.isMemorySafe && (
-              <div className="mt-2 p-2 bg-red-100 border border-red-300 text-red-700 text-xs rounded">
-                ⚠️ 内存使用过高，可能导致下载失败。建议缩小区域或降低缩放级别。
-              </div>
-            )}
-          </div>
-          
-          <button
-            onClick={handleDownload}
-            disabled={isDownloading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white font-medium py-3 px-6 rounded-lg transition-colors"
-          >
-            {isDownloading ? "下载中..." : "开始下载"}
-          </button>
-          
-          {isDownloading && (
-            <ProgressBar 
-              current={progress.current} 
-              total={progress.total} 
-            />
-          )}
-          
-          {error && (
-            <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-              错误: {error}
-            </div>
-          )}
-        </div>
+    <div className="grid lg:grid-cols-2 gap-8">
+      {/* 左侧：输入控件和设置 */}
+      <div className="space-y-6">
+        <CoordinateInput 
+          coordinates={coordinates}
+          onChange={setCoordinates}
+        />
         
-        {/* 右侧：预览和保存 */}
-        <div>
-          <ImagePreview 
-            imageUrl={downloadedImage}
-            onSave={handleSaveImage}
-            isLoading={isDownloading}
-            filename={filename}
-            fileFormat={actualFormat.toUpperCase()}
-          />
-        </div>
+        <DownloadOptions
+          zoom={zoom}
+          style={style}
+          source={source}
+          onZoomChange={setZoom}
+          onStyleChange={() => {}} // disabled
+          onSourceChange={() => {}} // disabled
+          tileInfo={tileInfo}
+        />
+        
+        <Button
+          onClick={handleDownload}
+          disabled={isDownloading}
+          className="w-full"
+          size="lg"
+        >
+          {isDownloading ? "下载中..." : "开始下载"}
+        </Button>
+        
+        
+      </div>
+      
+      {/* 右侧：预览和保存 */}
+      <div>
+        <ImagePreview 
+          imageUrl={downloadedImage}
+          onSave={handleSaveImage}
+          isLoading={isDownloading}
+          filename={filename}
+          fileFormat={actualFormat.toUpperCase()}
+          progress={isDownloading ? progress : undefined}
+          progressStage="downloading"
+          error={error}
+        />
       </div>
     </div>
   );

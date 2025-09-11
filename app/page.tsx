@@ -4,18 +4,18 @@ import { MapDownloader } from "./components/MapDownloader";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold tracking-tight mb-4">
             Google Maps 瓦片下载器
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            输入坐标范围和缩放级别，下载高清地图瓦片
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            输入坐标范围和缩放级别，批量下载高清地图瓦片并生成 GeoTIFF 文件
           </p>
         </div>
         
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <MapDownloader />
         </div>
       </div>

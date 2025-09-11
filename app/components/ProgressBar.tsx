@@ -1,30 +1,40 @@
 "use client";
 
+import { Progress } from "@/components/ui/progress";
+
 interface ProgressBarProps {
   current: number;
   total: number;
+  stage?: "downloading" | "processing" | "generating";
 }
 
-export function ProgressBar({ current, total }: ProgressBarProps) {
+export function ProgressBar({ current, total, stage = "downloading" }: ProgressBarProps) {
   const percentage = total > 0 ? Math.round((current / total) * 100) : 0;
   
+  const stageLabels = {
+    downloading: "下载瓦片",
+    processing: "处理图像", 
+    generating: "生成文件"
+  };
+  
+  const stageMessages = {
+    downloading: "正在下载瓦片图像...",
+    processing: "正在处理和拼接图像...",
+    generating: "正在生成 TIFF 文件..."
+  };
+  
   return (
-    <div className="space-y-2">
-      <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-        <span>下载进度</span>
-        <span>{current} / {total} ({percentage}%)</span>
+    <div className="space-y-3">
+      <div className="flex justify-between items-center">
+        <span className="text-sm font-medium">{stageLabels[stage]}</span>
+        <span className="text-sm text-muted-foreground">
+          {stage === "downloading" ? `${current} / ${total}` : ""} ({percentage}%)
+        </span>
       </div>
-      <div className="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
-        <div 
-          className="bg-blue-600 h-3 rounded-full transition-all duration-300 ease-out"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-      {total > 0 && (
-        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          正在下载瓦片图像...
-        </p>
-      )}
+      <Progress value={percentage} className="w-full" />
+      <p className="text-xs text-muted-foreground text-center">
+        {stageMessages[stage]}
+      </p>
     </div>
   );
 }
