@@ -167,7 +167,7 @@ export function MapDownloader() {
 
     try {
       // 主要方法：传统下载（确保显示在浏览器下载任务中）
-      const blob = new Blob([tiffData], { type: 'image/tiff' });
+      const blob = new Blob([new Uint8Array(tiffData)], { type: 'image/tiff' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
