@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Google Maps 瓦片下载器
 
-## Getting Started
+基于 Python 代码实现的 Google Maps 瓦片下载网站，可以根据坐标范围和缩放级别下载高清地图瓦片。
 
-First, run the development server:
+## 功能特性
 
+- 🗺️ **坐标输入**: 支持输入左上角和右下角经纬度坐标
+- 🔍 **缩放级别**: 支持 1-20 级缩放，可调整地图精度
+- 🎨 **多种样式**: 支持卫星图、地图、地形图等多种地图样式
+- 🌏 **数据源选择**: 支持 Google Maps 和 Google Maps 中国版
+- 📊 **实时进度**: 显示下载进度和瓦片处理状态
+- 🖼️ **图片预览**: 下载完成后可预览合并后的地图
+- 💾 **GeoTIFF导出**: 支持将合并后的地图保存为GeoTIFF格式，包含地理坐标信息
+- ⚡ **多线程下载**: 根据瓦片数量自动调整并发连接数，支持大规模下载
+
+## 技术栈
+
+- **前端**: Next.js 15, React, TypeScript, Tailwind CSS
+- **后端**: Next.js API Routes (代理服务)
+- **核心算法**: 基于原 Python 代码的坐标转换和瓦片合并逻辑
+
+## 快速开始
+
+1. **安装依赖**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **启动开发服务器**
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **访问应用**
+打开浏览器访问 [http://localhost:3000](http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 使用方法
 
-## Learn More
+1. **输入坐标范围**
+   - 在左上角坐标框中输入起始点的纬度和经度
+   - 在右下角坐标框中输入结束点的纬度和经度
+   - 或者点击预设示例快速填入常用地点坐标
 
-To learn more about Next.js, take a look at the following resources:
+2. **选择下载参数**
+   - 调整缩放级别滑块（1-20级）
+   - 选择地图样式（卫星图、地图、地形图等）
+   - 选择数据源（Google Maps 或 Google Maps 中国版）
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **开始下载**
+   - 点击"开始下载"按钮
+   - 等待瓦片下载和合并完成
+   - 查看实时下载进度
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **保存图片**
+   - 下载完成后在右侧查看图片预览
+   - 点击"保存为TIF文件"按钮下载GeoTIFF格式文件到本地
 
-## Deploy on Vercel
+## 注意事项
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 缩放级别越高，下载的瓦片数量越多，但应用支持多线程下载
+- 应用已移除瓦片数量限制，支持大规模地图下载
+- 下载的GeoTIFF文件包含地理坐标信息，可在GIS软件中直接使用
+- 应用已内置代理服务解决跨域问题
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 多线程下载优化
+
+应用根据瓦片数量自动调整并发连接数：
+- ≤50 瓦片: 6个并发连接
+- ≤200 瓦片: 10个并发连接  
+- ≤500 瓦片: 15个并发连接
+- ≤1000 瓦片: 20个并发连接
+- ≤2000 瓦片: 25个并发连接
+- >2000 瓦片: 30个并发连接
+
+## 预设坐标示例
+
+- **北京天安门**: 39.928, 116.374 → 39.908, 116.414
+- **上海外滩**: 31.248, 121.458 → 31.228, 121.498  
+- **香港维港**: 22.548, 114.058 → 22.528, 114.098
+
+## 地图样式说明
+
+- **s**: 卫星图
+- **m**: 地图
+- **y**: 卫星图+标签
+- **t**: 地形图
+- **p**: 地形图+标签
+- **h**: 仅标签
+
+## GeoTIFF文件特性
+
+下载的TIF文件包含以下地理信息：
+- **坐标系统**: WGS84 (EPSG:4326)
+- **地理变换**: 像素坐标到地理坐标的映射关系
+- **空间范围**: 精确的地理边界信息
+- **兼容性**: 支持ArcGIS、QGIS、GlobalMapper等GIS软件
+
+## 部署
+
+### Vercel 部署
+
+```bash
+npm run build
+```
+
+然后部署到 [Vercel Platform](https://vercel.com/new)
+
+### 其他平台
+
+应用支持部署到任何支持 Next.js 的平台。
+
+## 开发
+
+### 项目结构
+
+```
+app/
+├── components/          # React 组件
+│   ├── MapDownloader.tsx    # 主下载器组件
+│   ├── CoordinateInput.tsx  # 坐标输入组件
+│   ├── DownloadOptions.tsx  # 下载选项组件
+│   ├── ProgressBar.tsx      # 进度条组件
+│   └── ImagePreview.tsx     # 图片预览组件
+├── utils/
+│   └── mapDownloader.ts     # 核心下载逻辑
+├── api/
+│   └── proxy-tile/          # 瓦片代理API
+└── page.tsx                 # 主页面
+```
+
+### 核心算法
+
+基于原 Python 代码实现的核心功能：
+
+1. **坐标转换**: WGS-84 经纬度 → 瓦片坐标
+2. **瓦片下载**: 并发下载多个瓦片图像
+3. **图像合并**: Canvas API 合并瓦片为完整地图
+
+## License
+
+MIT
